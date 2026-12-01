@@ -627,8 +627,9 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
 <!-- 9 -->
 <section class="lesson stack" id="quiz">
   <div class="sec-head"><span class="num">09</span><h2>แบบทดสอบท้ายบทและใบรายงานผล</h2></div>
-  <p class="prose muted">ระบบสุ่ม 12 ข้อจากคลังข้อสอบ 21 ข้อ เกณฑ์ผ่านคือ 80% (10 ข้อ) ทำเสร็จแล้วจะได้ใบรายงานผลที่เทียบคะแนนก่อนเรียนกับหลังเรียน พร้อมรหัสยืนยัน แล้วกด “ส่งผลหลังเรียนให้ครู” เพื่อส่งเข้าแบบฟอร์มของครู</p>
+  <p class="prose muted">มี 12 ข้อ คือ 10 ข้อเดียวกับก่อนเรียน และสุ่มเพิ่ม 2 ข้อ สลับลำดับทุกครั้ง เกณฑ์ผ่านคือ 80% (10 ข้อ) ทำเสร็จแล้วจะได้ใบรายงานผลที่เทียบคะแนนก่อนเรียนกับหลังเรียน พร้อมรหัสยืนยัน แล้วกด “ส่งผลหลังเรียนให้ครู” เพื่อส่งเข้าแบบฟอร์มของครู</p>
   <div class="card stack" id="qBox"></div>
+  <div class="card stack" id="rvBox" hidden></div>
 </section>
 
 </main>
@@ -954,27 +955,46 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
   }
   function startQuiz(){
     $("qBox").innerHTML='<div class="progress" aria-hidden="true"><i id="qBar"></i></div><div id="qStage"></div>';
-    var items=shuffle(BANK).slice(0,12);
+    var preIds=PRE.map(function(p){return p[0]+1});
+    var items=shuffle(PRE.map(function(p){return BANK[p[0]]}).concat(shuffle(BANK.filter(function(b){return preIds.indexOf(b.id)<0})).slice(0,2)));
     runner($("qStage"),$("qBar"),items,function(it,i,n){return '<p class="muted mono" style="font-size:13px">ข้อ '+(i+1)+' / '+n+'</p><p style="font-size:18px"><strong>'+esc(it.q)+'</strong></p>';},
       function(s,n,again,res){
         var by={},wrong=[];items.forEach(function(it,k){by[it.u]=by[it.u]||{ok:0,n:0};by[it.u].n++;if(res[k])by[it.u].ok++;else wrong.push("Q"+it.id);});
         var d=new Date(),date=d.getFullYear()+543+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
         var pr=store.get("pre",null),r={name:student.name,id:student.id,cls:student.cls||"-",no:student.no||"-",pre:pr?pr.s+"/"+pr.n:"-",score:s,total:n,date:date},pass=s>=Math.ceil(n*.8),code=hash(payload(r));
         if(pass)setDone("quiz",true);
+        var same=0,rv=store.get("review",[]);
+        items.forEach(function(it,k){if(res[k]&&preIds.indexOf(it.id)>-1)same++;var at=rv.indexOf(it.id);if(res[k]){if(at>-1)rv.splice(at,1);}else if(at<0)rv.push(it.id);});
+        store.set("review",rv);renderReview();
         var best=store.get("best",0);if(s>best)store.set("best",s);
         var txt="ใบรายงานผล · ระเบียบการวิทยุโทรศัพท์\nชื่อ: "+r.name+"\nเลขประจำตัว: "+r.id+"\nหลักสูตร: "+r.cls+"\nเลขที่: "+r.no+"\nก่อนเรียน: "+r.pre+"\nคะแนน: "+s+"/"+n+" ("+(pass?"ผ่าน":"ไม่ผ่าน")+")\nวันเวลา: "+r.date+"\nรหัสยืนยัน: "+code;
         $("qBox").innerHTML='<div class="cert"><div class="stamp'+(pass?'':' fail')+'">'+(pass?'ผ่าน<br>เกณฑ์':'ยังไม่<br>ผ่าน')+'</div>'+
           '<p class="mono muted" style="font-size:12px">วสว.กศ.รร.ส.สส. · ใบรายงานผล</p><h3 style="font-size:22px;margin-top:4px">ระเบียบการวิทยุโทรศัพท์</h3>'+
           '<p class="score" style="font-size:40px;margin-top:6px">'+s+' <span class="muted" style="font-size:20px">/ '+n+'</span></p>'+
-          (pr?'<p style="margin-top:4px">ก่อนเรียน <strong class="mono">'+Math.round(pr.s/pr.n*100)+'%</strong> → หลังเรียน <strong class="mono" style="color:var(--ok)">'+Math.round(s/n*100)+'%</strong> '+(s/n>pr.s/pr.n?'<span style="color:var(--ok)">▲ เพิ่มขึ้น '+Math.round((s/n-pr.s/pr.n)*100)+' จุด</span>':'')+'</p>':'<p class="muted" style="font-size:14px;margin-top:4px">ไม่มีคะแนนทดสอบก่อนเรียน</p>')+'<dl><dt>ชื่อ</dt><dd>'+esc(r.name)+'</dd><dt>เลขประจำตัว</dt><dd class="mono">'+esc(r.id)+'</dd><dt>หลักสูตร</dt><dd>'+esc(r.cls)+'</dd><dt>เลขที่</dt><dd class="mono">'+esc(r.no)+'</dd><dt>วันเวลา</dt><dd class="mono">'+r.date+'</dd><dt>รหัสยืนยัน</dt><dd class="mono" style="color:var(--accent)">'+code+'</dd></dl></div>'+
+          (pr?'<p style="margin-top:4px">เทียบ 10 ข้อเดียวกัน: ก่อนเรียน <strong class="mono">'+pr.s+'/'+pr.n+'</strong> → หลังเรียน <strong class="mono" style="color:var(--ok)">'+same+'/'+pr.n+'</strong> '+(same>pr.s?'<span style="color:var(--ok)">▲ เพิ่มขึ้น '+(same-pr.s)+' ข้อ</span>':'')+'</p>':'<p class="muted" style="font-size:14px;margin-top:4px">ไม่มีคะแนนทดสอบก่อนเรียน</p>')+'<dl><dt>ชื่อ</dt><dd>'+esc(r.name)+'</dd><dt>เลขประจำตัว</dt><dd class="mono">'+esc(r.id)+'</dd><dt>หลักสูตร</dt><dd>'+esc(r.cls)+'</dd><dt>เลขที่</dt><dd class="mono">'+esc(r.no)+'</dd><dt>วันเวลา</dt><dd class="mono">'+r.date+'</dd><dt>รหัสยืนยัน</dt><dd class="mono" style="color:var(--accent)">'+code+'</dd></dl></div>'+
           '<div class="toolbar"><a class="btn primary" id="qSend" target="_blank" rel="noopener" style="text-decoration:none">ส่งผลหลังเรียนให้ครู ›</a><button class="btn" type="button" id="qCopy">คัดลอกผล</button><button class="btn" type="button" id="qRetry">ทำแบบทดสอบใหม่</button></div>'+
-          (pass?'':'<p class="muted" style="font-size:15px">ทบทวนบทที่ตอบผิดแล้วลองใหม่ได้ ทุกครั้งจะสุ่มข้อใหม่</p>');
+          (pass?'':'<p class="muted" style="font-size:15px">ทบทวนบทที่ตอบผิดแล้วลองใหม่ได้ ทุกครั้งจะสลับลำดับข้อ</p>');
         $("qCopy").onclick=function(){
           try{navigator.clipboard.writeText(txt).then(function(){toast("คัดลอกแล้ว นำไปวางในไลน์ได้เลย")},function(){fallbackCopy(txt)});}catch(e){fallbackCopy(txt)}};
         $("qRetry").onclick=startQuiz;
         $("qSend").href=formLink({name:r.name,id:r.id,cls:student.cls,no:student.no,type:"หลังเรียน",score:s,total:n,units:unitText(by),wrong:wrong.join(" "),stars:starText(),code:code});
         $("qSend").onclick=function(){toast("เปิดฟอร์มแล้ว ตอบความพึงพอใจ แล้วกด “ส่ง”");};
       });
+  }
+  function renderReview(){
+    var ids=store.get("review",[]),box=$("rvBox");box.hidden=!ids.length;if(!ids.length)return;
+    box.innerHTML='<h3>🔁 ทบทวนข้อที่เคยผิด</h3><p class="muted">มี '+ids.length+' ข้อจากแบบทดสอบหลังเรียน ตอบถูกแล้วข้อนั้นจะหายไป คะแนนทบทวนไม่ถูกส่งให้ครู</p><div><button class="btn primary" type="button">เริ่มทบทวน</button></div>';
+    box.querySelector("button").onclick=function(){
+      var items=shuffle(BANK.filter(function(b){return ids.indexOf(b.id)>-1}));
+      box.innerHTML='<h3>🔁 ทบทวนข้อที่เคยผิด</h3><div class="progress" aria-hidden="true"><i></i></div><div></div>';
+      runner(box.lastChild,box.querySelector(".progress i"),items,function(it,i,n){return '<p class="muted mono" style="font-size:13px">ทบทวน '+(i+1)+' / '+n+'</p><p style="font-size:18px"><strong>'+esc(it.q)+'</strong></p>';},
+        function(s,n,again,res){
+          store.set("review",store.get("review",[]).filter(function(id){return !items.some(function(it,k){return res[k]&&it.id===id})}));
+          var left=store.get("review",[]).length;
+          box.innerHTML='<h3>ทบทวนเสร็จ ถูก '+s+' จาก '+n+'</h3><p>'+(left?'ยังเหลือ '+left+' ข้อ':'เก็บครบทุกข้อแล้ว 🎉')+'</p>'+(left?'<div><button class="btn primary" type="button">ทบทวนต่อ</button></div>':'');
+          var nx=box.querySelector("button");if(nx)nx.onclick=renderReview;
+        });
+    };
   }
   function fallbackCopy(t){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("คัดลอกแล้ว")}catch(e){toast("คัดลอกไม่ได้ ให้แคปหน้าจอแทน")}a.remove();}
   quizIntro();
@@ -1024,6 +1044,7 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
     $("preReset").onclick=function(){store.set("pre",null);preIntro();};
   }
   preIntro();
+  renderReview();
 
   /* teacher verify */
   $("vBtn").onclick=function(){
