@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ฝึกกลุ่มออนไลน์ · วิทยุโทรศัพท์</title>
+<style>
+body{margin:0;background:#121814;color:#e6ebe5;font:17px/1.7 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px}
+h1{font-size:26px;color:#ffb547}a{color:#f08a4b}
+select,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #3a463e;background:#1b231f;color:inherit;margin:0 6px 6px 0}
+li{background:#1b231f;border:1px solid #323e37;border-radius:10px;padding:10px 14px;margin:8px 0;list-style:none}
+ol{padding:0}li.me{border-color:#ffb547;background:#2c2416}li small{display:block;color:#a0aba2}
+</style></head><body><main>
+<p><a href="index.html">‹ กลับบทเรียน</a></p>
+<h1>👥 ฝึกกลุ่มออนไลน์</h1>
+<p>ข่าย <b>ดอกไม้</b> · เข้าห้องย่อย แต่ละคนเลือกบทบาทไม่ซ้ำกัน ปิดไมค์ไว้ <b>เปิดเฉพาะตอนส่ง</b> แล้วปิดทันทีเมื่อพูดจบ ผลัดกันเป็น สบข.</p>
+<label>สถานการณ์ <select id="sc"></select></label>
+<label>บทบาทของฉัน <select id="me"><option>กุหลาบ (สบข.)</option><option>จำปา</option><option>จำปี</option><option>จำปูน</option></select></label>
+<p><button type="button" id="hide">ซ่อนบทของฉัน (ลองพูดเอง)</button></p>
+<ol id="script"></ol>
+<p>เพื่อนช่วยตรวจ: เรียกขานครบ · อ่านตัวเลขทีละหลัก · ลงท้าย "เปลี่ยน" หรือ "เลิก" ถูก · ไม่พูดภาษาพูด</p>
+</main><script>
+var K="กุหลาบ (สบข.)",A="จำปา",B="จำปี",C="จำปูน";
+var S=[
+["เปิดข่าย",[[K,"ดอกไม้ จาก กุหลาบ ข้าพเจ้าเป็นสถานีบังคับข่าย เปลี่ยน"],[A,"กุหลาบ จาก จำปา ข้าพเจ้าเป็นสถานีลูกข่าย เปลี่ยน"],[B,"กุหลาบ จาก จำปี ข้าพเจ้าเป็นสถานีลูกข่าย เปลี่ยน"],[C,"กุหลาบ จาก จำปูน ข้าพเจ้าเป็นสถานีลูกข่าย เปลี่ยน"],[K,"จำปา จาก กุหลาบ ข้าพเจ้าขอตรวจสอบระบบรับรองฝ่าย ถาม (รหัสสมมติ) เปลี่ยน"],[A,"จาก จำปา ตอบ (รหัสสมมติ) เปลี่ยน"],[K,"จำปา จาก กุหลาบ ข้าพเจ้าขอทราบความดัง ความชัดเจน เปลี่ยน"],[A,"จาก จำปา ดังดี ชัดเจนดี เปลี่ยน"]]],
+["ปิดข่าย",[[K,"ดอกไม้ จาก กุหลาบ เปลี่ยน"],[A,"กุหลาบ จาก จำปา เปลี่ยน"],[B,"กุหลาบ จาก จำปี เปลี่ยน"],[C,"กุหลาบ จาก จำปูน เปลี่ยน"],[K,"ขอให้ทุกสถานีตรวจสอบข่าวค้างรับ ข่าวค้างส่งทุกฉบับ เปลี่ยน"],[A,"(ตอบสถานะข่าวค้างของตนเอง) เปลี่ยน"],[B,"(ตอบสถานะข่าวค้างของตนเอง) เปลี่ยน"],[C,"(ตอบสถานะข่าวค้างของตนเอง) เปลี่ยน"],[K,"(ระบายข่าวค้างให้หมด แล้วรับรองฝ่าย ถาม-ตอบ)"],[K,"ดอกไม้ จาก กุหลาบ จงปิดสถานี จนถึงเวลา หนึ่ง สาม ศูนย์ ศูนย์ เปลี่ยน"]]],
+["ห้ามใช้ / เริ่มใช้",[[K,"(รับรองฝ่ายกับลูกข่ายก่อน)"],[K,"จาก กุหลาบ ห้ามใช้ ห้ามใช้ ห้ามใช้"],[A,"(หยุดส่งทันที ไม่ต้องตอบ)"],[K,"(เมื่อจะยกเลิก: รับรองฝ่ายอีกครั้ง แล้วสั่ง) เริ่มใช้"]]]
+];
+var $=function(i){return document.getElementById(i)},hidden=false;
+S.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=s[0];$("sc").appendChild(o)});
+function draw(){
+  $("script").textContent="";
+  S[$("sc").value][1].forEach(function(r,i){
+    var li=document.createElement("li"),w=document.createElement("small"),mine=r[0]===$("me").value;
+    w.textContent=(i+1)+". "+r[0]+(mine?" · ถึงตาคุณ":"");li.appendChild(w);
+    li.appendChild(document.createTextNode(mine&&hidden?"••• (แตะเพื่อดู)":r[1]));
+    if(mine){li.className="me";li.onclick=function(){li.lastChild.textContent=r[1]};}
+    $("script").appendChild(li);
+  });
+}
+$("sc").onchange=$("me").onchange=draw;
+$("hide").onclick=function(){hidden=!hidden;this.textContent=hidden?"แสดงบทของฉัน":"ซ่อนบทของฉัน (ลองพูดเอง)";draw()};
+draw();
+</script></body></html>

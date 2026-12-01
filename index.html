@@ -1035,5 +1035,149 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
   };
 })();
 </script>
+<!-- wow effects: ลบบล็อกนี้ทั้งบล็อกเพื่อปิดเอฟเฟกต์ -->
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero::before{content:"";position:absolute;width:900px;height:900px;right:-300px;top:50%;margin-top:-450px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 300deg,#ffb54733 359deg,transparent 360deg),repeating-radial-gradient(circle,transparent 0 88px,#ffb5471f 89px 90px);
+  animation:wowSweep 6s linear infinite}
+@keyframes wowSweep{to{transform:rotate(360deg)}}
+.hero h1{background:linear-gradient(100deg,#fff 40%,#ffb547 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wowShine 5s linear infinite}
+@keyframes wowShine{from{background-position:100% 0}to{background-position:-50% 0}}
+.wow-in{opacity:0;transform:translateY(24px)}
+.card{transition:opacity .5s,transform .5s,box-shadow .2s}
+.opt.right{animation:wowPop .45s}
+.opt.wrong{animation:wowShake .4s}
+@keyframes wowPop{40%{transform:scale(1.04);box-shadow:0 0 0 6px #2f7a4544}}
+@keyframes wowShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.cert .stamp{animation:wowStamp .6s .3s both}
+@keyframes wowStamp{from{opacity:0;transform:scale(2.6) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(-10deg)}}
+#wowFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#wowMute{position:fixed;right:14px;bottom:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer}
+#wowCombo{position:fixed;left:50%;top:70px;transform:translateX(-50%) scale(.6);z-index:45;background:var(--console);color:var(--phosphor);font-family:var(--display);padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+#wowCombo.show{opacity:1;transform:translateX(-50%) scale(1)}
+.wow-spell{background:var(--console);color:#efe9dd;border-radius:12px;padding:16px}
+.wow-spell input{width:100%;font:600 22px var(--mono);text-transform:uppercase;background:var(--console-2);color:var(--phosphor);border:1px solid #3a463e;border-radius:8px;padding:8px 12px;margin:8px 0}
+.wow-tiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:20px}
+.wow-tiles span{font:600 14px var(--mono);border:1px solid var(--phosphor-dim);color:var(--phosphor);border-radius:6px;padding:3px 8px;animation:wowPop .4s}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero h1,.opt,.cert .stamp,.wow-tiles span{animation:none!important}.cert .stamp{transform:rotate(-10deg)}}
+@media print{#wowFx,#wowMute,#wowCombo{display:none}.wow-in{opacity:1;transform:none}}
+</style>
+<script>
+(function(){
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(tag,attrs){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+  var fx=el("canvas",{id:"wowFx","aria-hidden":"true"}),combo=el("div",{id:"wowCombo",role:"status"}),mute=el("button",{id:"wowMute",type:"button"});
+  document.body.appendChild(fx);document.body.appendChild(combo);document.body.appendChild(mute);
+
+  /* sound effects */
+  var muted=false;try{muted=localStorage.getItem("rtp_fxmute")==="1"}catch(e){}
+  function renderMute(){mute.textContent=muted?"🔇":"🔊";mute.setAttribute("aria-label",muted?"เปิดเสียงเอฟเฟกต์":"ปิดเสียงเอฟเฟกต์");mute.title=mute.getAttribute("aria-label");}
+  mute.onclick=function(){muted=!muted;try{localStorage.setItem("rtp_fxmute",muted?"1":"0")}catch(e){}renderMute();};
+  renderMute();
+  var ac=null;
+  function tones(list,type){
+    if(muted)return;
+    try{
+      var A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state==="suspended")ac.resume();
+      list.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.15);});
+    }catch(e){}
+  }
+
+  /* confetti */
+  function confetti(){
+    if(reduce)return;
+    var g=fx.getContext("2d"),w=fx.width=innerWidth,h=fx.height=innerHeight,col=["#ffb547","#c4561a","#2f7a45","#7fd196","#ffffff"],p=[],start=null;
+    for(var i=0;i<160;i++)p.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*15-3,s:5+Math.random()*7,c:col[i%col.length],r:Math.random()*6});
+    requestAnimationFrame(function step(t){
+      start=start||t;g.clearRect(0,0,w,h);
+      p.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.vx*=.99;q.r+=.2;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=q.c;g.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);g.restore();});
+      if(t-start<2800)requestAnimationFrame(step);else g.clearRect(0,0,w,h);
+    });
+  }
+
+  /* answer feedback + combo (runs after the option's own click handler) */
+  var streak=0,hide;
+  document.addEventListener("click",function(e){
+    var b=e.target.closest(".opt");if(!b||b.dataset.wow)return;
+    var right=b.classList.contains("right"),wrong=b.classList.contains("wrong");if(!right&&!wrong)return;
+    b.parentNode.querySelectorAll(".opt").forEach(function(x){x.dataset.wow="1"});
+    if(wrong){streak=0;tones([220,165],"square");return;}
+    streak++;tones([660,880,1320]);
+    if(streak>=3){combo.textContent="📻 ถูกต่อเนื่อง "+streak+" ข้อ";combo.classList.add("show");clearTimeout(hide);hide=setTimeout(function(){combo.classList.remove("show")},1400);}
+  });
+
+  /* celebrate: passed quiz or 3-star mission */
+  function watch(id,sel){var n=document.getElementById(id);if(!n)return;new MutationObserver(function(){var hit=n.querySelector(sel);if(hit&&!hit.dataset.wow){hit.dataset.wow="1";confetti();tones([523,659,784,1047]);}}).observe(n,{childList:true,subtree:true});}
+  watch("qBox",".cert .stamp:not(.fail)");
+  watch("mStage",'.stars[aria-label^="3"]');
+
+  /* scroll reveal: only cards that start below the screen */
+  if(!reduce&&"IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(list){list.forEach(function(x){if(x.isIntersecting){x.target.classList.remove("wow-in");io.unobserve(x.target);}})});
+    document.querySelectorAll("main .card").forEach(function(c){if(c.getBoundingClientRect().top>innerHeight){c.classList.add("wow-in");io.observe(c);}});
+  }
+
+  /* spell your name with the phonetic alphabet */
+  var grid=document.getElementById("phon");
+  if(grid){
+    var W="ALFA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY X-RAY YANKEE ZULU".split(" ");
+    var box=el("div",{"class":"wow-spell"});
+    box.innerHTML='<label for="wowName"><strong>📡 ลองสะกดชื่อของคุณ</strong> (พิมพ์ภาษาอังกฤษ)</label><input id="wowName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="SOMCHAI"><div class="wow-tiles" aria-live="polite"></div><button class="play" type="button" data-lang="en-US" data-say="" hidden>▶ ฟัง</button>';
+    grid.parentNode.insertBefore(box,grid.nextSibling);
+    var tiles=box.querySelector(".wow-tiles"),btn=box.querySelector(".play");
+    box.querySelector("input").oninput=function(){
+      var words=this.value.toUpperCase().replace(/[^A-Z]/g,"").split("").map(function(c){return W[c.charCodeAt(0)-65]});
+      tiles.innerHTML=words.map(function(w){return "<span>"+w+"</span>"}).join("");
+      btn.dataset.say=words.join(", ");btn.hidden=!words.length;
+    };
+  }
+})();
+</script>
+<!-- ptt: ฝึกพูดแบบกดค้าง เสียงอยู่ในเครื่องผู้เรียนเท่านั้น -->
+<style>
+.ptt{background:var(--console);color:#efe9dd;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ptt select{font:inherit;font-size:15px;padding:8px;border-radius:8px;background:var(--console-2);color:#efe9dd;border:1px solid #3a463e;max-width:100%}
+.ptt .line{font-size:20px;color:var(--phosphor);font-family:var(--display)}
+.ptt .key{align-self:center;width:150px;height:150px;border-radius:50%;border:6px solid #3a463e;background:var(--accent);color:#fff;font:600 18px var(--display);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ptt .key.live{background:#b3312c;border-color:var(--phosphor);box-shadow:0 0 0 10px #ffb54733}
+.ptt audio{width:100%}
+</style>
+<script>
+(function(){
+  var host=document.getElementById("missions");if(!host)return;
+  var LINES=["กุหลาบ จาก จำปา ข้าพเจ้าเป็นสถานีลูกข่าย เปลี่ยน","จาก จำปา ดังดี ชัดเจนดี เปลี่ยน","กุหลาบ จาก จำปา ข้าพเจ้า มีข่าว หนึ่ง ฉบับ พร้อมรับหรือไม่ เปลี่ยน","ดอกไม้ จาก กุหลาบ เปลี่ยน","ดอกไม้ จาก กุหลาบ จงปิดสถานี จนถึงเวลา หนึ่ง สาม ศูนย์ ศูนย์ เปลี่ยน"];
+  var box=document.createElement("div");box.className="ptt";
+  box.innerHTML='<h3>🎙️ ฝึกส่งวิทยุด้วยเสียงของคุณ</h3><label for="pttSel">เลือกประโยค</label><select id="pttSel"></select><div class="line"></div><button type="button" class="play" data-say="">▶ ฟังตัวอย่าง</button><button type="button" class="key">กดค้าง<br>เพื่อพูด</button><div role="status" class="st">เสียงที่อัดไม่ถูกส่งไปไหน หายเมื่อปิดหน้า</div><audio controls hidden aria-label="เสียงของคุณ"></audio>';
+  host.insertBefore(box,document.getElementById("mTabs"));
+  var q=function(s){return box.querySelector(s)},sel=q("select"),key=q(".key"),st=q(".st"),au=q("audio");
+  LINES.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent="ประโยคที่ "+(i+1);sel.appendChild(o);});
+  function pick(){var t=LINES[sel.value];q(".line").textContent=t;q(".play").dataset.say=t;au.hidden=true;}
+  sel.onchange=pick;pick();
+  var held=false,rec=null,url=null;
+  function start(){
+    if(held)return;held=true;
+    if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent="เบราว์เซอร์นี้อัดเสียงไม่ได้ ให้เปิดลิงก์ใน Chrome หรือ Safari";return;}
+    try{speechSynthesis.cancel()}catch(e){}
+    st.textContent="กำลังเปิดไมค์…";
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      function off(){stream.getTracks().forEach(function(t){t.stop()});}
+      if(!held){off();st.textContent="ไมค์พร้อมแล้ว กดค้างอีกครั้ง";return;}
+      var parts=[];rec=new MediaRecorder(stream);
+      rec.ondataavailable=function(e){parts.push(e.data)};
+      rec.onstop=function(){off();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));au.src=url;au.hidden=false;rec=null;st.textContent="ฟังเสียงตัวเอง เทียบกับตัวอย่าง: ครบทุกคำไหม ช้าและชัดไหม ลงท้ายถูกไหม";};
+      rec.start();key.classList.add("live");st.textContent="🔴 กำลังส่ง… ปล่อยเมื่อพูดจบ";
+    }).catch(function(){held=false;st.textContent="เปิดไมค์ไม่ได้ ให้อนุญาตไมโครโฟนในเบราว์เซอร์";});
+  }
+  function stop(){held=false;key.classList.remove("live");if(rec&&rec.state==="recording")rec.stop();}
+  key.addEventListener("pointerdown",function(e){try{key.setPointerCapture(e.pointerId)}catch(x){}start();});
+  ["pointerup","pointercancel","blur"].forEach(function(n){key.addEventListener(n,stop)});
+  key.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();start();}});
+  key.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")stop();});
+  key.addEventListener("contextmenu",function(e){e.preventDefault()});
+  var a=document.createElement("p");a.innerHTML='<a href="group.html">👥 ใบงานฝึกกลุ่มออนไลน์ (ห้องย่อย 3–4 คน) ›</a>';host.insertBefore(a,box.nextSibling);
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>สรุปผลสำหรับครู · วิทยุโทรศัพท์</title>
+<style>
+body{margin:0;background:#f2f3ef;color:#1b231e;font:16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0 20px}td,th{border:1px solid #d5dad2;padding:6px 10px;text-align:left}
+.wrapt{overflow-x:auto}.bad{color:#b3312c;font-weight:600}.map label{display:inline-block;margin:0 10px 8px 0;font-size:14px}
+</style></head><body><main>
+<h1>📊 สรุปผลสำหรับครู</h1>
+<p>ในชีตผลการเรียน เลือก ไฟล์ › ดาวน์โหลด › CSV แล้วเลือกไฟล์ที่นี่ ข้อมูลประมวลผลในเครื่องนี้เท่านั้น ไม่ถูกส่งออก</p>
+<input type="file" id="f" accept=".csv,text/csv">
+<div class="map" id="map"></div>
+<div id="out"></div>
+</main><script>
+var $=function(i){return document.getElementById(i)},rows=[],head=[];
+var FIELDS=[["id","เลขประจำตัว",/เลขประจำตัว/],["name","ชื่อ",/ชื่อ/],["type","ก่อน/หลัง",/ประเภท|ก่อน|ชนิด/],["score","คะแนน",/คะแนน/],["total","คะแนนเต็ม",/เต็ม|จำนวนข้อ|ทั้งหมด/],["wrong","ข้อที่ผิด",/ผิด/]];
+function parse(t){
+  var out=[],row=[],c="",q=false;t=t.replace(/^﻿/,"");
+  for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===","){row.push(c);c=""}
+    else if(ch==="\n"){row.push(c);out.push(row);row=[];c=""}else if(ch!=="\r")c+=ch}
+  if(c||row.length){row.push(c);out.push(row)}
+  return out.filter(function(r){return r.some(function(x){return x.trim()})});
+}
+function cell(tr,v,tag,cls){var e=document.createElement(tag||"td");e.textContent=v;if(cls)e.className=cls;tr.appendChild(e)}
+function table(title,cols,data){
+  var h=document.createElement("h2");h.textContent=title;$("out").appendChild(h);
+  var w=document.createElement("div"),t=document.createElement("table"),tr=t.insertRow();w.className="wrapt";
+  cols.forEach(function(c){cell(tr,c,"th")});
+  data.forEach(function(d){var r=t.insertRow();d.forEach(function(v){cell(r,v,"td",/ยังไม่|ไม่ผ่าน/.test(v)?"bad":"")})});
+  w.appendChild(t);$("out").appendChild(w);
+}
+function render(){
+  $("out").textContent="";
+  var ix={};FIELDS.forEach(function(f){ix[f[0]]=+$("m_"+f[0]).value});
+  if(["id","type","score","total"].some(function(k){return ix[k]<0})){$("out").textContent="เลือกคอลัมน์ เลขประจำตัว ก่อน/หลัง คะแนน และคะแนนเต็ม ให้ครบ";return}
+  var st=Object.create(null),wrong=Object.create(null),skipped=0;
+  rows.forEach(function(r){
+    var id=(r[ix.id]||"").trim(),type=r[ix.type]||"",s=parseFloat(r[ix.score]),n=parseFloat(r[ix.total]);
+    var k=/ก่อน/.test(type)?"pre":/หลัง/.test(type)?"post":null;
+    if(!id||!k||!(n>0)||isNaN(s)){skipped++;return}
+    var p=st[id]||(st[id]={name:ix.name<0?"":r[ix.name]});
+    var pct=Math.round(s/n*100);
+    if(k==="pre"){if(p.pre===undefined)p.pre=pct}else p.post=p.post===undefined?pct:Math.max(p.post,pct);
+    if(k==="post"&&ix.wrong>=0)((r[ix.wrong]||"").match(/Q\d+/g)||[]).forEach(function(q){wrong[q]=(wrong[q]||0)+1});
+  });
+  var ids=Object.keys(st).sort();
+  var data=ids.map(function(id){var p=st[id];return [id,p.name,p.pre===undefined?"ยังไม่ส่ง":p.pre+"%",p.post===undefined?"ยังไม่ส่ง":p.post+"%",p.post===undefined?"-":p.post>=80?"ผ่าน":"ไม่ผ่าน",p.pre===undefined||p.post===undefined?"-":(p.post-p.pre>0?"+":"")+(p.post-p.pre)]});
+  var passed=ids.filter(function(i){return st[i].post>=80}).length,sum=document.createElement("p");
+  sum.textContent="ผู้เรียน "+ids.length+" คน · ผ่าน "+passed+" คน · ข้ามแถวที่อ่านไม่ได้ "+skipped+" แถว";$("out").appendChild(sum);
+  table("รายคน (ก่อนเรียนใช้ครั้งแรก หลังเรียนใช้ครั้งที่ดีที่สุด)",["เลขประจำตัว","ชื่อ","ก่อนเรียน","หลังเรียน","ผล","พัฒนาการ (จุด)"],data);
+  table("ข้อที่ผิดบ่อยในแบบทดสอบหลังเรียน",["ข้อในคลัง","จำนวนครั้ง"],Object.keys(wrong).sort(function(a,b){return wrong[b]-wrong[a]}).slice(0,5).map(function(q){return [q,String(wrong[q])]}));
+}
+$("f").onchange=function(){
+  var file=this.files[0];if(!file)return;
+  file.text().then(function(t){
+    var all=parse(t);head=all.shift()||[];rows=all;$("map").textContent="";
+    FIELDS.forEach(function(f){
+      var l=document.createElement("label"),s=document.createElement("select");s.id="m_"+f[0];
+      s.add(new Option("(ไม่มี)",-1));head.forEach(function(h,i){s.add(new Option(h,i))});
+      var guess=head.findIndex(function(h){return f[2].test(h)});s.value=guess;s.onchange=render;
+      l.textContent=f[1]+" ";l.appendChild(s);$("map").appendChild(l);
+    });
+    render();
+  });
+};
+</script></body></html>
