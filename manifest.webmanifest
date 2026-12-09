@@ -1,0 +1,19 @@
+{
+  "name": "ระเบียบการวิทยุโทรศัพท์",
+  "short_name": "วิทยุโทรศัพท์",
+  "description": "บทเรียนออนไลน์ ระเบียบการวิทยุโทรศัพท์ ฝึกเสียงพ้อง Proword ภารกิจจำลอง และแบบทดสอบ",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "ฝึกเร็ว 60 วินาที", "url": "./#arcade", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "แบบทดสอบ", "url": "./#quiz", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

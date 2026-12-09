@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>บทเรียนระเบียบการวิทยุโทรศัพท์</title>
+<meta name="theme-color" content="#f2f2f7">
+<meta name="description" content="บทเรียนออนไลน์ ระเบียบการวิทยุโทรศัพท์ ฟังเสียงตัวอย่าง ฝึกเร็ว 60 วินาที ภารกิจจำลอง และแบบทดสอบ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="วิทยุโทรศัพท์">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -1083,6 +1090,7 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
 
   /* celebrate: passed quiz or 3-star mission */
   function watch(id,sel){var n=document.getElementById(id);if(!n)return;new MutationObserver(function(){var hit=n.querySelector(sel);if(hit&&!hit.dataset.wow){hit.dataset.wow="1";confetti();tones([523,659,784,1047]);}}).observe(n,{childList:true,subtree:true});}
+  window.rtpFx={confetti:confetti,tones:tones};
   watch("qBox",".cert .stamp:not(.fail)");
   watch("mStage",'.stars[aria-label^="3"]');
 
@@ -1147,6 +1155,217 @@ details.teacher summary{cursor:pointer;color:var(--muted);font-size:14px}
   var a=document.createElement("p");a.innerHTML='<a href="group.html">👥 ใบงานฝึกกลุ่มออนไลน์ (ห้องย่อย 3–4 คน) ›</a>';host.insertBefore(a,box.nextSibling);
 })();
 </script>
+<!-- arcade + xp: ฝึกเร็ว 60 วินาที และระบบยศ/XP (ข้อมูลอยู่ในเครื่องผู้เรียนเท่านั้น) ลบบล็อกนี้ทั้งบล็อกเพื่อปิด -->
+<style>
+.arc{display:flex;flex-direction:column;gap:14px;min-height:340px}
+.arc-modes{display:flex;flex-wrap:wrap;gap:8px}
+.arc-modes button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px}
+.arc-modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.arc-go{font:600 20px var(--display);cursor:pointer;border:0;border-radius:18px;padding:16px;background:linear-gradient(135deg,var(--accent),#5856d6);color:#fff;box-shadow:0 8px 24px #0066cc33}
+.arc-go:active{transform:scale(.98)}
+.arc-hud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-family:var(--mono)}
+.arc-hud .sc{font-size:22px;font-weight:600}
+.arc-hud .mx{font-size:14px;color:var(--muted);text-align:right}
+.arc-hud .mx.hot{color:var(--accent);font-weight:600}
+.arc-time{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.arc-time i{display:block;height:100%;width:100%;background:var(--ok);transition:background .3s}
+.arc-time.low i{background:var(--bad)}
+.arc-q{text-align:center;padding:6px 0}
+.arc-q small{display:block;color:var(--muted);font-size:14px}
+.arc-q b{display:block;font:600 clamp(30px,9vw,46px)/1.25 var(--display);color:var(--accent);word-break:break-word;margin-top:4px}
+.arc-q b.sm{font-size:clamp(20px,5.5vw,26px)}
+.arc .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+@media (max-width:420px){.arc .opts.long{grid-template-columns:1fr}}
+.arc .opt{text-align:center;padding:14px 10px;font-size:17px;border-radius:14px;line-height:1.35}
+.arc .opt kbd{display:none}
+@media (hover:hover){.arc .opt kbd{display:inline;font:500 11px var(--mono);color:var(--muted);margin-right:6px}}
+.arc-end{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.arc-end .big{font:700 64px/1 var(--display);color:var(--accent)}
+.arc-best{display:inline-block;background:var(--gold);color:#fff;font:600 14px var(--display);padding:4px 14px;border-radius:999px;animation:wowPop .6s}
+.arc-stats{display:flex;gap:18px;justify-content:center;color:var(--muted);font-size:15px}
+.arc-stats b{display:block;color:var(--ink);font:600 22px var(--mono)}
+.arc-miss{width:100%;text-align:left}
+.arc-miss li{padding:6px 0;border-bottom:1px solid var(--line)}
+.arc-miss li:last-child{border:0}
+.arc-flash{animation:arcFlash .5s}
+@keyframes arcFlash{30%{background:var(--bad-soft)}}
+/* rank card on home */
+.rk{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border-radius:20px;padding:16px 18px;box-shadow:0 1px 3px #0000000d,0 6px 20px #0000000a}
+.rk .ic{grid-row:span 3;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#ffd76a,#f0a500)}
+.rk .t{font:600 18px var(--display)}
+.rk .t small{font:500 13px var(--mono);color:var(--muted);margin-left:6px}
+.rk .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.rk .bar i{display:block;height:100%;background:linear-gradient(90deg,#f0a500,#ff6a3d)}
+.rk .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.rk .meta b{color:var(--ink)}
+#xpPop{position:fixed;left:50%;bottom:150px;transform:translate(-50%,10px);z-index:46;background:#1c1c1e;color:#ffd76a;font:600 15px var(--mono);padding:6px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s}
+#xpPop.show{opacity:1;transform:translate(-50%,0)}
+#rankUp{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0008;padding:20px}
+#rankUp[hidden]{display:none}
+#rankUp div{background:var(--surface);color:var(--ink);border-radius:24px;padding:26px 24px;text-align:center;max-width:320px;animation:wowPop .5s}
+#rankUp .ic{font-size:64px;line-height:1}
+#rankUp h3{font-size:24px;margin:8px 0 4px}
+@media (prefers-reduced-motion:reduce){.arc-best,#rankUp div,.arc-flash{animation:none}}
+@media print{#xpPop,#rankUp,#arcade{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ---------- storage + xp ---------- */
+  function get(k,d){try{var v=localStorage.getItem("rtp_"+k);return v?JSON.parse(v):d}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem("rtp_"+k,JSON.stringify(v))}catch(e){}}
+  function fx(name){var f=window.rtpFx;if(f&&f[name])f[name].apply(null,[].slice.call(arguments,1));}
+  var RANKS=[[0,"🔰","ผู้ฝึกใหม่"],[100,"📻","พนักงานวิทยุฝึกหัด"],[300,"🎧","พนักงานวิทยุ"],[650,"📡","พนักงานวิทยุชำนาญ"],[1100,"🛰️","หัวหน้าสถานี"],[1800,"🎖️","สถานีบังคับข่าย"]];
+  function rankOf(x){for(var i=RANKS.length-1;i>0;i--)if(x>=RANKS[i][0])return i;return 0;}
+  var pop=document.createElement("div");pop.id="xpPop";pop.setAttribute("aria-hidden","true");document.body.appendChild(pop);
+  var ru=document.createElement("div");ru.id="rankUp";ru.hidden=true;ru.setAttribute("role","dialog");ru.setAttribute("aria-modal","true");ru.setAttribute("aria-label","เลื่อนยศ");document.body.appendChild(ru);
+  ru.onclick=function(){ru.hidden=true;};
+  addEventListener("keydown",function(e){if(e.key==="Escape")ru.hidden=true;});
+  var pending=0,popT;
+  function addXP(n){
+    var before=get("xp",0),after=before+n;put("xp",after);
+    pending+=n;pop.textContent="+"+pending+" XP";pop.classList.add("show");clearTimeout(popT);popT=setTimeout(function(){pop.classList.remove("show");pending=0;},900);
+    var a=rankOf(before),b=rankOf(after);
+    if(b>a){var r=RANKS[b];setTimeout(function(){
+      ru.innerHTML='<div><div class="ic">'+r[1]+'</div><p class="muted">เลื่อนยศแล้ว!</p><h3>'+r[2]+'</h3><p class="muted mono">'+after+' XP</p><button class="btn primary" type="button" style="margin-top:12px">รับทราบ เปลี่ยน</button></div>';
+      ru.hidden=false;ru.querySelector("button").focus();fx("confetti");fx("tones",[523,659,784,1047,1319]);
+    },500);}
+  }
+  window.rtpXP=addXP;
+
+  /* daily streak */
+  function day(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+  var today=day(new Date()),yest=day(new Date(Date.now()-864e5)),st=get("streak",{last:"",n:0});
+  if(st.last!==today){st={last:today,n:st.last===yest?st.n+1:1};put("streak",st);}
+
+  /* xp sources: first answer of any question, units, missions, DTG drill */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest(".opt");
+    if(b&&b.classList.contains("right")&&!b.parentNode.dataset.xp){b.parentNode.dataset.xp="1";addXP(10);return;}
+    if(b&&b.classList.contains("wrong"))b.parentNode.dataset.xp="1";
+    var m=e.target.closest(".mark");
+    if(m&&m.getAttribute("aria-pressed")==="true"){var u=get("xpunits",{});if(!u[m.dataset.unit]){u[m.dataset.unit]=1;put("xpunits",u);addXP(25);}}
+    if(e.target.id==="dtgOk")addXP(5);
+  });
+  var ms=document.getElementById("mStage");
+  if(ms)new MutationObserver(function(){var s=ms.querySelector(".stars");if(s&&!s.dataset.xp){s.dataset.xp="1";var n=parseInt(s.getAttribute("aria-label"),10)||0;if(n)addXP(n*15);}}).observe(ms,{childList:true,subtree:true});
+
+  /* rank card on app home */
+  window.rtpHome=function(home){
+    var x=get("xp",0),i=rankOf(x),r=RANKS[i],nx=RANKS[i+1],best=Math.max.apply(null,[0].concat(Object.keys(get("arcbest",{})).map(function(k){return get("arcbest",{})[k]}))),s=get("streak",{n:1}).n;
+    var pct=nx?Math.round((x-r[0])/(nx[0]-r[0])*100):100;
+    var c=document.createElement("a");c.className="rk";c.href="#arcade";c.setAttribute("aria-label","ยศ "+r[2]+" "+x+" XP แตะเพื่อฝึกเร็ว");
+    c.innerHTML='<span class="ic" aria-hidden="true">'+r[1]+'</span><span class="t">'+r[2]+'<small>'+x+' XP</small></span>'+
+      '<span class="bar"><i style="width:'+pct+'%"></i></span>'+
+      '<span class="meta"><span>'+(nx?'อีก <b>'+(nx[0]-x)+'</b> XP เป็น '+nx[2]:'ยศสูงสุดแล้ว')+'</span><span>🔥 <b>'+s+'</b> วันติด</span><span>⚡ สถิติ <b>'+best+'</b></span></span>';
+    var h=home.querySelector(".a-hero");home.insertBefore(c,h?h.nextSibling:null);
+  };
+
+  /* ---------- arcade ---------- */
+  var main=document.querySelector("main"),quiz=document.getElementById("quiz");if(!main||!quiz)return;
+  var TD="๐๑๒๓๔๕๖๗๘๙",RD=["ศูนย์","หนึ่ง","โท","สาม-หาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+  var PH=[].map.call(document.querySelectorAll("#phon button"),function(b){return [b.querySelector(".l").textContent,b.querySelector(".w").textContent]});
+  var PW=[].map.call(document.querySelectorAll("#pwBody tr"),function(r){return [r.cells[0].textContent,r.cells[1].textContent]});
+  var sec=document.createElement("section");sec.className="lesson stack";sec.id="arcade";
+  sec.innerHTML='<div class="sec-head"><span class="num">⚡</span><h2>ฝึกเร็ว 60 วินาที</h2></div>'+
+    '<p class="prose">ตอบให้ได้มากที่สุดใน 60 วินาที ตอบถูกต่อเนื่องคะแนนคูณสูงสุด ×4 ตอบผิดเสียเวลา 3 วินาที ทุกข้อที่ถูกได้ XP สะสมยศ</p>'+
+    '<div class="card arc" id="arcBox" aria-live="polite"></div>';
+  main.insertBefore(sec,quiz);
+  var box=sec.querySelector("#arcBox");
+  var MODES=[["all","ผสมทุกแบบ"],["ph","เสียงพ้อง"],["pw","Proword"],["num","ตัวเลข"]];
+  var mode=get("arcmode","all");
+
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function pick(a){return a[rnd(a.length)]}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function th(s){return s.replace(/\d/g,function(c){return TD[c]})}
+  function read(s){return s.split("").map(function(c){return RD[c]}).join(" ")}
+  /* build 4 unique options from a correct answer and a pool of wrong ones */
+  function opts(right,pool){var o=[right];shuffle(pool).forEach(function(p){if(o.length<4&&o.indexOf(p)<0)o.push(p)});return shuffle(o);}
+  function numDistract(d){
+    var out=[];
+    if(d.indexOf("2")>-1)out.push(d.split("").map(function(c){return c==="2"?"สอง":RD[c]}).join(" "));
+    for(var k=0;k<8&&out.length<6;k++){
+      var a=d.split(""),i=rnd(a.length);
+      if(k%2&&i<a.length-1&&a[i]!==a[i+1]){var t=a[i];a[i]=a[i+1];a[i+1]=t;}else{a[i]=String((+a[i]+1+rnd(8))%10);}
+      out.push(read(a.join("")));
+    }
+    return out;
+  }
+  function numStr(){var n=4+rnd(3),s="";for(var i=0;i<n;i++)s+=rnd(10);if(Math.random()<.6&&s.indexOf("2")<0)s=s.slice(0,1)+"2"+s.slice(2);return s;}
+  var GEN={
+    ph:[function(){var r=pick(PH);return{ask:"ตัวอักษรนี้อ่านว่า",q:r[0],a:r[1],o:opts(r[1],PH.map(function(x){return x[1]}))};},
+        function(){var r=pick(PH);return{ask:"คือตัวอักษรใด",q:r[1],a:r[0],o:opts(r[0],PH.map(function(x){return x[0]}))};}],
+    pw:[function(){var r=pick(PW);return{ask:"Proword นี้หมายถึง",q:r[0],a:r[1],o:opts(r[1],PW.map(function(x){return x[1]})),sm:r[0].length>12};},
+        function(){var r=pick(PW);return{ask:"ใช้ Proword ใด",q:r[1],a:r[0],o:opts(r[0],PW.map(function(x){return x[0]})),sm:true};}],
+    num:[function(){var d=numStr(),a=read(d);return{ask:"อ่านทางวิทยุว่า",q:th(d),a:a,o:opts(a,numDistract(d)),long:true};},
+         function(){var d=numStr(),a=th(d),pool=[];for(var i=0;i<8;i++){var x=d.split(""),j=rnd(x.length);x[j]=String((+x[j]+1+rnd(8))%10);pool.push(th(x.join("")));}
+           return{ask:"ตรงกับตัวเลขใด",q:read(d),a:a,o:opts(a,pool),sm:true};}]
+  };
+  function next(){var k=mode==="all"?pick(["ph","ph","pw","pw","num"]):mode;if((k==="ph"&&!PH.length)||(k==="pw"&&!PW.length))k="num";return pick(GEN[k])();}
+
+  var G=null,tick=null,LEN=60000;
+  function intro(){
+    stop();var best=get("arcbest",{});
+    box.innerHTML='<div class="arc-modes" role="group" aria-label="เลือกชุดคำถาม">'+MODES.map(function(m){return '<button type="button" data-m="'+m[0]+'" aria-pressed="'+(m[0]===mode)+'">'+m[1]+(best[m[0]]?' · '+best[m[0]]:'')+'</button>'}).join("")+'</div>'+
+      '<div class="arc-end" style="padding:16px 0"><div style="font-size:56px" aria-hidden="true">⏱️</div><p class="muted">สถิติของคุณ (ชุดนี้)</p><div class="big" style="font-size:48px">'+(best[mode]||0)+'</div></div>'+
+      '<button type="button" class="arc-go">เริ่มเลย ▶</button><p class="muted" style="font-size:13px;text-align:center">คอมพิวเตอร์: กดปุ่ม 1–4 เพื่อตอบ</p>';
+    box.querySelectorAll(".arc-modes button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;put("arcmode",mode);intro();}});
+    box.querySelector(".arc-go").onclick=start;
+  }
+  function start(){
+    G={score:0,streak:0,ok:0,n:0,end:Date.now()+LEN,miss:[],lock:false};
+    box.innerHTML='<div class="arc-hud"><span class="sc" aria-label="คะแนน">0</span><div class="arc-time"><i></i></div><span class="mx">×1</span></div><div class="arc-q"></div><div class="opts"></div>';
+    fx("tones",[440,0,440,0,880]);
+    ask();stop();tick=setInterval(frame,100);frame();
+  }
+  function stop(){clearInterval(tick);tick=null;}
+  function mult(){return Math.min(4,1+Math.floor(G.streak/3));}
+  function frame(){
+    if(!G)return;var left=Math.max(0,G.end-Date.now()),bar=box.querySelector(".arc-time");if(!bar)return stop();
+    bar.firstChild.style.width=(left/LEN*100)+"%";bar.classList.toggle("low",left<10000);
+    if(left<=0&&!G.lock)finish();
+  }
+  function ask(){
+    var q=G.q=next(),qb=box.querySelector(".arc-q"),ob=box.querySelector(".opts");
+    qb.innerHTML='<small>'+esc(q.ask)+'</small><b class="'+(q.sm?"sm":"")+'">'+esc(q.q)+'</b>';
+    ob.className="opts"+(q.long?" long":"");delete ob.dataset.xp;
+    ob.innerHTML=q.o.map(function(o,i){return '<button type="button" class="opt" data-i="'+i+'"><kbd>'+(i+1)+'</kbd>'+esc(o)+'</button>'}).join("");
+    ob.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){answer(b)}});
+  }
+  function answer(b){
+    if(!G||G.lock)return;G.lock=true;G.n++;
+    var q=G.q,pickd=q.o[+b.dataset.i],ok=pickd===q.a,all=box.querySelectorAll(".opt");
+    all.forEach(function(x){x.setAttribute("aria-disabled","true");if(q.o[+x.dataset.i]===q.a)x.classList.add("right")});
+    if(ok){G.ok++;G.streak++;G.score+=10*mult();}
+    else{b.classList.add("wrong");G.streak=0;G.end-=3000;G.miss.push(q);box.classList.remove("arc-flash");void box.offsetWidth;box.classList.add("arc-flash");}
+    box.querySelector(".sc").textContent=G.score;
+    var mx=box.querySelector(".mx");mx.textContent="×"+mult();mx.classList.toggle("hot",mult()>1);
+    setTimeout(function(){if(!G)return;G.lock=false;if(G.end-Date.now()<=0)finish();else ask();},ok?320:900);
+  }
+  function finish(){
+    stop();var g=G;G=null;if(!g)return;
+    var best=get("arcbest",{}),isBest=g.score>(best[mode]||0);
+    if(isBest){best[mode]=g.score;put("arcbest",best);}
+    var seen={},miss=g.miss.filter(function(q){var k=q.q;if(seen[k])return false;return seen[k]=1});
+    box.innerHTML='<div class="arc-end"><p class="muted">หมดเวลา! คะแนน</p><div class="big">'+g.score+'</div>'+(isBest&&g.score?'<span class="arc-best">🏆 สถิติใหม่</span>':'')+
+      '<div class="arc-stats"><span><b>'+g.ok+'/'+g.n+'</b>ข้อที่ถูก</span><span><b>'+(g.n?Math.round(g.ok/g.n*100):0)+'%</b>ความแม่น</span><span><b>'+(best[mode]||0)+'</b>สถิติ</span></div>'+
+      (miss.length?'<div class="arc-miss"><h3 style="margin:8px 0 4px">ทบทวนข้อที่พลาด</h3><ul class="clean">'+miss.slice(0,8).map(function(q){return '<li><strong>'+esc(q.q)+'</strong> → '+esc(q.a)+'</li>'}).join("")+'</ul></div>':(g.n?'<p>ไม่พลาดเลย ยอดเยี่ยม! 🎯</p>':''))+
+      '<div class="toolbar" style="justify-content:center"><button type="button" class="arc-go" style="padding:12px 26px">เล่นอีกครั้ง ▶</button><button type="button" class="btn">เปลี่ยนชุดคำถาม</button></div></div>';
+    box.querySelector(".arc-go").onclick=start;box.querySelector(".btn").onclick=intro;
+    fx("tones",isBest&&g.score?[523,659,784,1047]:[660,520]);
+    if(isBest&&g.score>=50)fx("confetti");
+  }
+  document.addEventListener("keydown",function(e){
+    if(!G||G.lock||sec.classList.contains("view-off")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    var i=+e.key-1;if(i>=0&&i<4){var b=box.querySelector('.opt[data-i="'+i+'"]');if(b){e.preventDefault();b.click();}}
+  });
+  /* leaving the page mid-round ends it */
+  addEventListener("hashchange",function(){if(G&&location.hash!=="#arcade"){G=null;stop();intro();}});
+  intro();
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 <!-- app ui: หน้าแรกแบบการ์ด แสดงทีละบท แถบเมนูล่าง -->
 <style>
 body.app{padding-bottom:86px}
@@ -1179,7 +1398,7 @@ body.app #wowMute{bottom:84px}body.app .toast{bottom:90px}
 (function(){
   var main=document.querySelector("main"),secs=[].slice.call(main.querySelectorAll("section.lesson"));
   if(!secs.length)return;
-  var META={why:["💡","ทำไมต้องเรียน"],pretest:["📝","ทดสอบก่อนเรียน"],principles:["🧭","หลักการ"],phonetic:["🔤","การออกเสียง"],prowords:["💬","Proword"],calling:["📣","การเรียกขาน"],net:["📡","ข่ายและ สบข."],messages:["✉️","ข่าวและแบบบันทึก"],security:["🔒","รักษาความปลอดภัย"],missions:["🎯","ภารกิจและฝึกพูด"],quiz:["🏅","แบบทดสอบ"]};
+  var META={why:["💡","ทำไมต้องเรียน"],arcade:["⚡","ฝึกเร็ว 60 วิ"],pretest:["📝","ทดสอบก่อนเรียน"],principles:["🧭","หลักการ"],phonetic:["🔤","การออกเสียง"],prowords:["💬","Proword"],calling:["📣","การเรียกขาน"],net:["📡","ข่ายและ สบข."],messages:["✉️","ข่าวและแบบบันทึก"],security:["🔒","รักษาความปลอดภัย"],missions:["🎯","ภารกิจและฝึกพูด"],quiz:["🏅","แบบทดสอบ"]};
   function make(tag,id,label){var e=document.createElement(tag);e.id=id;if(label)e.setAttribute("aria-label",label);return e;}
   var home=make("div","appHome"),pager=make("nav","appPager","บทก่อนหน้าและถัดไป"),bar=make("nav","appBar","เมนูหลัก"),footer=document.querySelector("footer");
   var intro=[].filter.call(main.children,function(c){return c.classList.contains("toolbar")})[0],note=document.getElementById("audioNote");
@@ -1187,14 +1406,15 @@ body.app #wowMute{bottom:84px}body.app .toast{bottom:90px}
   document.body.classList.add("app");
   function done(){try{return JSON.parse(localStorage.getItem("rtp_done"))||{}}catch(e){return {}}}
   function renderHome(){
-    var d=done(),units=secs.map(function(s){return s.id}).filter(function(i){return i!=="why"});
+    var d=done(),units=secs.map(function(s){return s.id}).filter(function(i){return i!=="why"&&i!=="arcade"});
     var n=units.filter(function(u){return d[u]}).length,next=units.filter(function(u){return !d[u]})[0];
     home.innerHTML='<div class="a-top"><span>วสว.กศ.รร.ส.สส.</span><span>'+n+'/'+units.length+' ขั้น</span></div><h1>ระเบียบการ<wbr>วิทยุโทรศัพท์</h1>'+
       '<a class="a-hero" href="#'+(next||"quiz")+'">'+(n?"เรียนต่อ":"เริ่มต้นที่นี่")+'<b>'+(next?META[next][1]:"เรียนครบแล้ว ทบทวนได้")+'</b>ไปเลย →<i><u style="width:'+(n/units.length*100)+'%"></u></i></a>'+
       '<div class="a-grid">'+secs.map(function(s){var m=META[s.id]||["📄",s.id];return '<a class="a-tile'+(d[s.id]?" done":"")+'" href="#'+s.id+'"><span aria-hidden="true">'+m[0]+'</span><strong>'+m[1]+'</strong><small>'+(d[s.id]?"เรียนแล้ว ✓":"แตะเพื่อเปิด")+'</small></a>'}).join("")+
       '<a class="a-tile" href="group.html"><span aria-hidden="true">👥</span><strong>ฝึกกลุ่มออนไลน์</strong><small>ห้องย่อย 3–4 คน</small></a></div>';
+    if(window.rtpHome)window.rtpHome(home);
   }
-  var TABS=[["home","หน้าแรก"],["missions","ฝึกพูด"],["prowords","Proword"],["quiz","สอบ"]];
+  var TABS=[["home","หน้าแรก"],["arcade","⚡ ฝึกเร็ว"],["missions","ฝึกพูด"],["prowords","Proword"],["quiz","สอบ"]];
   function off(el,hide){if(el)el.classList.toggle("view-off",hide);}
   function show(){
     var id=location.hash.slice(1),target=id&&document.getElementById(id),sec=target&&target.closest("section.lesson"),isHome=!sec;
