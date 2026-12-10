@@ -4,10 +4,10 @@
 
 <br>
 
-[![เปิดบทเรียน](https://img.shields.io/badge/%E2%96%B6%20%E0%B9%80%E0%B8%9B%E0%B8%B4%E0%B8%94%E0%B8%9A%E0%B8%97%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99-ffb547?style=for-the-badge&labelColor=151b17)](https://kaijiewpoo.github.io/radio-lesson/)
-[![ฝึกเร็ว](https://img.shields.io/badge/%E2%9A%A1%20%E0%B8%9D%E0%B8%B6%E0%B8%81%E0%B9%80%E0%B8%A3%E0%B9%87%E0%B8%A7%2060%20%E0%B8%A7%E0%B8%B4-0066cc?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/#arcade)
-[![ฝึกกลุ่ม](https://img.shields.io/badge/%F0%9F%91%A5%20%E0%B8%9D%E0%B8%B6%E0%B8%81%E0%B8%81%E0%B8%A5%E0%B8%B8%E0%B9%88%E0%B8%A1-1f7a3a?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/group.html)
-[![สำหรับครู](https://img.shields.io/badge/%F0%9F%93%88%20%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%84%E0%B8%A3%E0%B8%B9-5856d6?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/teacher.html)
+[![เปิดบทเรียน](https://img.shields.io/badge/%E2%96%B6%20Open%20lesson-ffb547?style=for-the-badge&labelColor=151b17)](https://kaijiewpoo.github.io/radio-lesson/)
+[![ฝึกเร็ว](https://img.shields.io/badge/%E2%9A%A1%2060--sec%20drill-0066cc?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/#arcade)
+[![ฝึกกลุ่ม](https://img.shields.io/badge/%F0%9F%91%A5%20Group%20practice-1f7a3a?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/group.html)
+[![สำหรับครู](https://img.shields.io/badge/%F0%9F%93%88%20Teacher%20dashboard-5856d6?style=for-the-badge)](https://kaijiewpoo.github.io/radio-lesson/teacher.html)
 
 ![Pages](https://img.shields.io/badge/GitHub%20Pages-online-2ea043?style=flat-square)
 ![Lessons](https://img.shields.io/badge/Lessons-9-c4561a?style=flat-square)
